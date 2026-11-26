@@ -4,12 +4,6 @@ A collection of markerless pose-estimation and gait-analysis workflows using
 **DeepLabCut**, **OpenPose**, Python/Jupyter notebooks, CSV-to-JSON conversion,
 and MATLAB gait-analysis scripts.
 
-This repository is organized in a reusable research-project layout inspired
-by projects such as [PanEcho](https://github.com/CarDS-Yale/PanEcho): runnable
-source workflows are under `src/`, example assets and environment notes are
-under `content/`, and this README describes setup, inputs, outputs, and
-execution. The original algorithms and MATLAB variants are preserved.
-
 > **Important:** this repository is a mixed-language workflow, not a single
 > Python package. DeepLabCut/OpenPose notebooks and CSV-to-JSON conversion
 > are Python-based. The final gait-event, filtering, scaling, and gait-metric
@@ -498,7 +492,6 @@ not contain a Python port of these MATLAB calculations.
 
 ## References
 
-- [PanEcho](https://github.com/CarDS-Yale/PanEcho) — reference for research-repository organization.
 - [DeepLabCut documentation](https://deeplabcut.github.io/DeepLabCut/)
 - [OpenPose GitHub](https://github.com/CMU-Perceptual-Computing-Lab/openpose)
 - [Kaggle Notebooks documentation](https://www.kaggle.com/docs/notebooks)
