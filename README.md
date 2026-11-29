@@ -1,94 +1,100 @@
-# Markerless Tracking
+# Markerless-Tracking
 
-A collection of markerless pose-estimation and gait-analysis workflows using
-**DeepLabCut**, **OpenPose**, Python/Jupyter notebooks, CSV-to-JSON conversion,
-and MATLAB gait-analysis scripts.
+**A collection of video-based 2D/3D pose-tracking and gait-analysis workflows using DeepLabCut, OpenPose, Python, and MATLAB.**
 
-> **Important:** this repository is a mixed-language workflow, not a single
-> Python package. DeepLabCut/OpenPose notebooks and CSV-to-JSON conversion
-> are Python-based. The final gait-event, filtering, scaling, and gait-metric
-> workflow is implemented in MATLAB `.m` files.
+Markerless-Tracking brings together workflows for estimating body landmarks from video, preparing tracking outputs, converting pose data into frame-wise JSON, and calculating gait-related measurements. It includes pretrained and custom DeepLabCut workflows, two-camera DeepLabCut 3D guidance, an OpenPose video-analysis notebook, Python CSV-to-JSON converters, and MATLAB gait-analysis variants.
+
+> **Project scope:** This repository is a collection of research workflows, notebooks, and scripts—not a single installable Python package or a one-command end-to-end application. The tracking, conversion, and gait-analysis stages use different tools and have separate environment requirements.
+
+## Highlights
+
+- **2D pose estimation:** use a pretrained DeepLabCut model or train a custom model from manually labelled frames.
+- **3D pose estimation:** follow the two-camera DeepLabCut calibration, triangulation, and visualization workflow.
+- **OpenPose inference:** run the retained notebook to detect poses in video and write frame-wise JSON outputs.
+- **Video preparation:** downsample videos before downstream DeepLabCut workflows.
+- **Pose-data conversion:** convert DeepLabCut 2D ankle or 3D coordinate CSV files into the frame-wise JSON structure used by the MATLAB processing scripts.
+- **Gait analysis:** choose from five MATLAB variants for OpenPose BODY_25, DeepLabCut ankle-only, 2D four-/five-keypoint, or 3D coordinate data.
+- **Cloud workflow:** run the Python conversion scripts and compatible tracking workloads in Kaggle; run the interactive MATLAB stage in MATLAB.
 
 ## Contents
 
-- [Capabilities](#capabilities)
+- [Workflow overview](#workflow-overview)
 - [Repository structure](#repository-structure)
-- [Requirements](#requirements)
-- [Run the Python conversion scripts](#run-the-python-conversion-scripts)
-- [Run DeepLabCut](#run-deeplabcut)
-- [Run OpenPose](#run-openpose)
-- [Run 3D DeepLabCut](#run-3d-deeplabcut)
-- [Run the MATLAB gait-analysis stage](#run-the-matlab-gait-analysis-stage)
-- [Run on Kaggle](#run-on-kaggle)
-- [Inputs and outputs](#inputs-and-outputs)
-- [Troubleshooting and limitations](#troubleshooting-and-limitations)
+- [Quick start: run a Python converter](#quick-start-run-a-python-converter)
+- [Requirements and environments](#requirements-and-environments)
+- [DeepLabCut 2D](#deeplabcut-2d)
+- [Video downsampling](#video-downsampling)
+- [DeepLabCut 3D](#deeplabcut-3d)
+- [OpenPose 2D](#openpose-2d)
+- [Convert DeepLabCut CSV files to JSON](#convert-deeplabcut-csv-files-to-json)
+- [MATLAB gait analysis](#matlab-gait-analysis)
+- [Input and output formats](#input-and-output-formats)
+- [Known limitations and troubleshooting](#known-limitations-and-troubleshooting)
+- [References and acknowledgements](#references-and-acknowledgements)
+- [Contributing and support](#contributing-and-support)
 
-## Capabilities
+## Workflow overview
 
-| Workflow | What it does | Main entry point |
-|---|---|---|
-| DeepLabCut 2D pretrained model | Creates a pretrained DLC project, analyses videos, and creates labeled-video/trajectory outputs | `src/deeplabcut/2d/pretrained_model/pretrained_model_evaluation.ipynb` |
-| DeepLabCut 2D custom training | Creates/labels a project, builds a training dataset, trains/evaluates a model, and analyses videos | `src/deeplabcut/2d/train_custom_model/` |
-| Video downsampling | Uses `deeplabcut.DownSampleVideo` before downstream training/inference | `src/deeplabcut/2d/preprocessing/video_downsampling.md` |
-| DeepLabCut 3D | Two-camera calibration, undistortion, triangulation, and 3D labeled-video generation | `src/deeplabcut/3d/README.md` |
-| OpenPose 2D | Builds/runs the OpenPose demo on YouTube or custom videos and writes frame JSON | `src/openpose/2d/openpose_video_analysis.ipynb` |
-| DLC CSV to OpenPose-style JSON (2D ankles) | Converts one row per frame to JSON using the original `bodyparts` frame IDs | `src/conversion/dlc_2d_ankles_csv_to_openpose_json.py` |
-| DLC CSV to OpenPose-style JSON (3D) | Converts one row per frame to JSON using sequential three-digit frame names | `src/conversion/dlc_3d_csv_to_openpose_json.py` |
-| Gait analysis | Manual leg-ID correction, gap filling/filtering, gait event review, scaling (2D), and gait parameter calculations | MATLAB variants under `src/gait_analysis/matlab/` |
+The repository supports several routes through a video-based analysis pipeline. You do not need to run every stage: choose the pose-estimation method and gait-analysis variant that match your data.
+
+![Markerless-Tracking Pipeline](assets/flowchart.svg)
+
+The diagram is a guide to the available stages, not an automatic pipeline. In particular, DeepLabCut model setup/training, OpenPose compilation, camera calibration, and the MATLAB review steps require their own preparation.
 
 ## Repository structure
 
 ```text
 Markerless-Tracking/
 ├── content/
-│   ├── environments/
-│   └── sample_data/
-│       ├── dlc_3d_csv_to_openpose_json/
-│       └── gait_analysis/
+│   ├── environments/             # Environment and dependency notes
+│   └── sample_data/               # Example CSV, JSON, videos, and MAT files
 ├── src/
 │   ├── conversion/
-│   │   ├── notebooks/
+│   │   ├── notebooks/             # Original CSV-to-JSON notebooks
 │   │   ├── dlc_2d_ankles_csv_to_openpose_json.py
 │   │   └── dlc_3d_csv_to_openpose_json.py
 │   ├── deeplabcut/
 │   │   ├── 2d/
+│   │   │   ├── pretrained_model/
+│   │   │   ├── train_custom_model/
+│   │   │   └── preprocessing/
 │   │   └── 3d/
-│   ├── openpose/2d/
-│   └── gait_analysis/matlab/
-├── MIGRATION_MAP.md
+│   ├── openpose/2d/               # OpenPose video-analysis notebook
+│   └── gait_analysis/
+│       └── matlab/                # Five MATLAB gait-analysis variants
+├── MIGRATION_MAP.md               # Original-to-restructured path mapping
 └── README.md
 ```
 
-A more detailed original-to-new path mapping is available in
-[`MIGRATION_MAP.md`](MIGRATION_MAP.md). MATLAB variant descriptions are in
-[`src/gait_analysis/README.md`](src/gait_analysis/README.md).
+The original notebooks and MATLAB algorithms are retained. The reorganization and new Python converter entry points are described in [`MIGRATION_MAP.md`](MIGRATION_MAP.md). Additional workflow notes are available in:
 
-## Requirements
+- [`content/README.md`](content/README.md) — sample-data notes.
+- [`content/environments/README.md`](content/environments/README.md) — environment separation and dependency guidance.
+- [`src/deeplabcut/3d/README.md`](src/deeplabcut/3d/README.md) — two-camera DeepLabCut 3D procedure.
+- [`src/gait_analysis/README.md`](src/gait_analysis/README.md) — MATLAB variants and how to launch them.
 
-- Python 3.10–3.12 is supported by the current DeepLabCut installation guide;
-  exact Python/PyTorch/CUDA compatibility depends on the runtime. See the
-  [official DeepLabCut installation instructions](https://deeplabcut.github.io/DeepLabCut/docs/installation.html).
-- A GPU is recommended for DeepLabCut model training and video inference.
-- OpenPose is a native C++/Caffe/CUDA project that must be compiled or
-  installed as a compatible binary; it is not installed by `pip install openpose`.
-  See the [official OpenPose repository and build requirements](https://github.com/CMU-Perceptual-Computing-Lab/openpose).
-- MATLAB is required for the included `.m` gait-analysis applications. These
-  scripts use interactive dialogs/plots, video I/O, and signal-processing
-  functions. The exact toolbox needs depend on the selected variant.
-- The two CSV-to-JSON conversion scripts use only the Python standard library;
-  no `pip install` is needed for those scripts.
+## Quick start: run a Python converter
 
-There is deliberately no single root `requirements.txt`: installing every
-workflow into one environment would mix separate and potentially conflicting
-DeepLabCut, OpenPose/CUDA, and MATLAB dependencies. Environment notes are in
-[`content/environments/README.md`](content/environments/README.md).
+The two CSV-to-JSON scripts are the simplest entry points in this repository. They use only the Python standard library, so no third-party Python packages are required for these conversions.
 
-## Run the Python conversion scripts
+### 1. Get the repository
 
-These are the simplest workflows to run with standard Python. From the
-repository root:
+```bash
+git clone https://github.com/r-b-1-5/Markerless-Tracking.git
+cd Markerless-Tracking
+```
 
-### Convert DeepLabCut 3D CSV to JSON
+If you have downloaded the restructured ZIP instead, extract it and change into the extracted `Markerless-Tracking-restructured` directory.
+
+### 2. Check Python
+
+Python **3.10 or newer** is required for the standalone converter scripts.
+
+```bash
+python --version
+```
+
+### 3. Convert the included 3D example CSV
 
 ```bash
 python src/conversion/dlc_3d_csv_to_openpose_json.py \
@@ -96,109 +102,71 @@ python src/conversion/dlc_3d_csv_to_openpose_json.py \
   --output-dir outputs/dlc_3d_json
 ```
 
-The script creates files such as `dlc000.json`, `dlc001.json`, and so on.
-Each output uses the JSON shape `people[0].pose_keypoints_2d`, matching the
-original converter notebook and the sample JSON files.
+The example CSV contains 300 frame rows. The command writes one JSON file per row to `outputs/dlc_3d_json/`, starting with `dlc000.json`.
 
-### Convert DeepLabCut 2D ankle CSV to JSON
+### 4. Convert your own CSV
+
+Replace the sample path with the path to your DeepLabCut CSV export:
+
+```bash
+python src/conversion/dlc_3d_csv_to_openpose_json.py \
+  /path/to/your_dlc_3d_export.csv \
+  --output-dir /path/to/output_json
+```
+
+For the 2D ankle converter, use:
 
 ```bash
 python src/conversion/dlc_2d_ankles_csv_to_openpose_json.py \
-  path/to/deeplabcut_2d_ankles.csv \
-  --output-dir outputs/dlc_2d_json
+  /path/to/your_dlc_2d_ankles_export.csv \
+  --output-dir /path/to/output_json
 ```
 
-The 2D input CSV must contain a `bodyparts` column with integer frame IDs.
-The script retains the original notebook's rule of taking numeric values
-from the remaining columns after the first CSV field, and writes at least
-four-digit frame names (`dlc0000.json`, ...).
+The required CSV columns and JSON conventions are described in [Input and output formats](#input-and-output-formats). Some DeepLabCut exports contain multiple header rows; prepare these as a single header row with unique column names and numeric data rows before using the converters. The original conversion notebooks retain comments describing this preparation step.
 
-The same functions can be imported from a Python script or notebook by
-adding `src/conversion/` to `sys.path`:
+## Requirements and environments
 
-```python
-import sys
-from pathlib import Path
+There is intentionally **no single root `requirements.txt`**. The workflows do not share one dependency stack, and combining them can create version conflicts.
 
-sys.path.insert(0, str(Path.cwd() / "src" / "conversion"))
-from dlc_3d_csv_to_openpose_json import convert_dlc_3d_csv_to_openpose_json
+| Workflow | Main requirements | Notes |
+|---|---|---|
+| CSV-to-JSON conversion | Python 3.10+ | Python standard library only; no `pip install` required. |
+| DeepLabCut 2D/3D | A DeepLabCut-compatible Python environment; compatible PyTorch/CUDA or other supported backend as required by the chosen release | The currently published installation guide lists Python 3.10–3.12; verify the supported range for the release you install. A GPU is recommended for inference/training. |
+| OpenPose 2D | OpenPose executable, model weights, and compatible native build/runtime dependencies | The retained notebook builds the C++/Caffe application; this is not a normal `pip`-only install. |
+| MATLAB gait analysis | MATLAB and the functions/toolboxes required by the selected variant | The scripts use interactive dialogs, video I/O, plots, and signal-processing functions. |
 
-json_files = convert_dlc_3d_csv_to_openpose_json(
-    "content/sample_data/dlc_3d_csv_to_openpose_json/temp1.csv",
-    "outputs/dlc_3d_json",
-)
-print(f"Wrote {len(json_files)} files")
-```
+Useful setup references:
 
-## Run DeepLabCut
+- [DeepLabCut installation guide](https://deeplabcut.github.io/DeepLabCut/docs/installation.html)
+- [DeepLabCut documentation](https://deeplabcut.github.io/DeepLabCut/)
+- [OpenPose repository and installation notes](https://github.com/CMU-Perceptual-Computing-Lab/openpose)
+- [Kaggle Notebooks documentation](https://www.kaggle.com/docs/notebooks)
 
-The original notebooks are retained under `src/deeplabcut/`. They document
-two different workflows: a pretrained 2D model and training a custom model
-from labelled frames.
+The original notebooks include Google Colab paths and historical setup cells, including `%tensorflow_version 1.x`. Treat those cells as part of the original workflow record, not as guaranteed instructions for a current local, Colab, or Kaggle environment. See [`content/environments/README.md`](content/environments/README.md).
 
-### Install DeepLabCut
+## DeepLabCut 2D
 
-Use a dedicated environment when working locally. The current official
-installation guide recommends a supported Python environment and a
-compatible PyTorch/CUDA stack. A simple headless starting point is:
+Two 2D routes are retained.
 
-```bash
-conda create -n markerless-dlc python=3.12 -y
-conda activate markerless-dlc
-pip install torch torchvision
-pip install deeplabcut
-python -c "import deeplabcut; print(deeplabcut.__version__)"
-```
+### Pretrained model
 
-Select the PyTorch wheel appropriate for your GPU/CUDA from
-[PyTorch Get Started](https://pytorch.org/get-started/locally/) before
-installing DeepLabCut. For GUI labeling, install the GUI extra as described
-in the official guide. The included historical install notes were written
-for an earlier DeepLabCut release and should not override the current guide.
+Notebook: [`pretrained_model_evaluation.ipynb`](src/deeplabcut/2d/pretrained_model/pretrained_model_evaluation.ipynb)
 
-### Pretrained 2D inference (current DeepLabCut API example)
+This notebook demonstrates creating a DeepLabCut project with a pretrained Model Zoo model, analysing a video, and generating trajectory/labeled-video outputs. It includes a historical Google Colab setup. Before running it outside that original environment, update the video paths, file-transfer cells, and package/API setup for your installed DeepLabCut version.
 
-```python
-from pathlib import Path
-import deeplabcut
+For a current DeepLabCut installation and API, refer to the [official documentation](https://deeplabcut.github.io/DeepLabCut/).
 
-video = Path("/path/to/input_video.mp4").resolve()
-work_dir = Path("./dlc_results").resolve()
+### Custom model
 
-config_path = deeplabcut.create_pretrained_project(
-    "MarkerlessDemo",
-    "Researcher",
-    [str(video)],
-    model="full_human",
-    working_directory=str(work_dir),
-    copy_videos=True,
-)
-```
+The custom-training workflow is documented in this order:
 
-The current `create_pretrained_project` function creates a project and can
-analyze videos / generate labeled videos based on its parameters. For
-separate steps, use the standard DLC API, for example:
+1. [`step_0_installing_deeplabcut.md`](src/deeplabcut/2d/train_custom_model/step_0_installing_deeplabcut.md) — original local installation notes.
+2. [`step_1_create_project_and_label_videos.md`](src/deeplabcut/2d/train_custom_model/step_1_create_project_and_label_videos.md) — create a project, extract frames, and label them.
+3. [`train_labelled_videos.ipynb`](src/deeplabcut/2d/train_custom_model/train_labelled_videos.ipynb) — create a training dataset, train/evaluate the network, and analyse videos.
 
-```python
-deeplabcut.analyze_videos(config_path, [str(video)])
-deeplabcut.create_labeled_video(config_path, [str(video)])
-deeplabcut.plot_trajectories(config_path, [str(video)])
-```
+The notebook expects a DeepLabCut project that has already been created and labelled, including its `config.yaml` and labelled-frame data. The original notebook uses Colab-specific Drive mounting and paths. For a cloud GPU workflow, prepare and label the project in a compatible desktop environment, then copy the complete project to writable cloud storage before training.
 
-Model names and arguments depend on the DeepLabCut version and engine.
-Consult the [ModelZoo API documentation](https://deeplabcut.github.io/DeepLabCut/dev/main/reference/deeplabcut/create_project/modelzoo/).
-
-### Custom model training
-
-The source workflow is documented in:
-
-1. `step_0_installing_deeplabcut.md`
-2. `step_1_create_project_and_label_videos.md`
-3. `train_labelled_videos.ipynb`
-
-The training notebook expects an existing DeepLabCut project directory and
-its `config.yaml`, created after videos are downsampled and frames labelled.
-In a current DeepLabCut environment, the high-level API follows this pattern:
+The training sequence is: create the training dataset, train the network, evaluate it, analyse videos, and optionally filter predictions/create labeled videos. A representative API sequence is shown below; function arguments can vary between DeepLabCut releases, so check the installed version's API before running it:
 
 ```python
 import deeplabcut
@@ -210,288 +178,191 @@ deeplabcut.create_training_dataset(config_path)
 deeplabcut.train_network(config_path, shuffle=1)
 deeplabcut.evaluate_network(config_path, Shuffles=[1], plotting=True)
 deeplabcut.analyze_videos(config_path, videos, save_as_csv=True)
-deeplabcut.filterpredictions(config_path, videos)
-deeplabcut.create_labeled_video(config_path, videos)
-deeplabcut.plot_trajectories(config_path, videos)
 ```
 
-Check the current API and version before running the example. The old
-notebook includes `%tensorflow_version 1.x`, Colab Drive mounting, and
-`/content/...` paths. Those are Google Colab-specific / historical cells;
-they are **not** directly executable in a current Kaggle notebook.
+## Video downsampling
 
-### Video downsampling
+The original DeepLabCut downsampling notes are in [`video_downsampling.md`](src/deeplabcut/2d/preprocessing/video_downsampling.md).
 
-The repository's original guidance calls `deeplabcut.DownSampleVideo` before
-training. The width and height should reflect the video orientation and
-project needs. The original example uses:
+The example uses `deeplabcut.DownSampleVideo` to create a smaller video before frame extraction/training. The dimensions should be selected for the orientation and resolution of your source video:
 
 ```python
 import deeplabcut
+
 deeplabcut.DownSampleVideo(
-    "/path/to/input_video.mp4",
+    "path/to/input_video.mp4",
     width=360,
     height=640,
     outsuffix="cropped",
 )
 ```
 
-Review the output video dimensions and update the paths in the DLC project
-configuration before extracting frames/training.
+Check the installed DeepLabCut version and `help(deeplabcut.DownSampleVideo)` for the available parameters. Confirm the output dimensions and update the video paths in the project configuration before continuing.
 
-## Run OpenPose
+## DeepLabCut 3D
 
-The retained notebook is
-`src/openpose/2d/openpose_video_analysis.ipynb`. It clones the CMU OpenPose
-repository, builds the native executable, runs it on videos, writes frame
-JSON files, and converts the output AVI to MP4 with `ffmpeg`.
+The retained 3D guidance targets a **two-camera** workflow. It covers project creation, camera calibration, undistortion, 2D pose analysis, triangulation, and 3D labeled-video generation.
 
-The core custom-video command used by that notebook is:
+Read [`src/deeplabcut/3d/README.md`](src/deeplabcut/3d/README.md) before starting. In particular:
+
+- Record synchronized videos from both cameras.
+- Collect paired checkerboard calibration images and keep camera naming consistent.
+- Configure the 2D project paths, body-part names, snapshots, and 3D skeleton consistently.
+- Inspect calibration/undistortion results before triangulating.
+- Keep the paired videos and triangulated outputs organized together.
+
+DeepLabCut's 3D APIs and configuration fields are version-sensitive. Use the repository notes together with the documentation for the DeepLabCut version installed in your environment.
+
+## OpenPose 2D
+
+Notebook: [`openpose_video_analysis.ipynb`](src/openpose/2d/openpose_video_analysis.ipynb)
+
+The notebook demonstrates building the [CMU OpenPose](https://github.com/CMU-Perceptual-Computing-Lab/openpose) project, running pose estimation on a sample/custom video, writing frame JSON files, and converting the labeled AVI output to MP4 with `ffmpeg`.
+
+The core command in the notebook has this form:
 
 ```bash
 ./build/examples/openpose/openpose.bin \
   --video /path/to/input_video.mp4 \
   --write_json /path/to/output_json/ \
   --display 0 \
-  --write_video /path/to/openpose_labeled.avi
+  --write_video /path/to/labeled_video.avi
 ```
+
+OpenPose must be compiled or installed as a compatible native application, and its model weights must be available. The notebook's build instructions use a historical CUDA/Caffe/CMake toolchain; do not assume that those pinned commands will build successfully on a newer machine or Kaggle image. Consult the [official OpenPose installation requirements](https://github.com/CMU-Perceptual-Computing-Lab/openpose/tree/master/doc/installation).
+
+## Convert DeepLabCut CSV files to JSON
+
+The two standalone converters are in `src/conversion/`. Original notebook versions are retained in `src/conversion/notebooks/`.
+
+### 3D coordinate CSV
+
+Script: [`dlc_3d_csv_to_openpose_json.py`](src/conversion/dlc_3d_csv_to_openpose_json.py)
+
+- Expects a header row followed by rows of numeric coordinate values.
+- Converts every CSV data row into one JSON file.
+- Preserves the input column order in the output keypoint array.
+- Names files sequentially: `dlc000.json`, `dlc001.json`, and so on.
+
+### 2D ankle CSV
+
+Script: [`dlc_2d_ankles_csv_to_openpose_json.py`](src/conversion/dlc_2d_ankles_csv_to_openpose_json.py)
+
+- Requires a column named `bodyparts`; its integer value is used as the frame number in the output filename.
+- Writes numeric values from CSV columns after the first column into the keypoint array, preserving their column order.
+- Uses at least four digits in the output frame name, e.g. `dlc0000.json`.
+
+Both converters accept an optional `--prefix` argument. For example:
 
 ```bash
-ffmpeg -y -i /path/to/openpose_labeled.avi /path/to/openpose_labeled.mp4
+python src/conversion/dlc_3d_csv_to_openpose_json.py \
+  input.csv --output-dir outputs/json --prefix frame_
 ```
 
-OpenPose must first be built with a compatible CMake/Caffe/OpenCV/CUDA
-toolchain, or supplied as a prebuilt binary with its model weights. The
-original notebook uses a historical CUDA/Caffe/CMake setup; a successful
-build is dependent on the host image and is not guaranteed on modern cloud
-runtimes.
+The scripts can also be imported from Python by adding `src/conversion` to `sys.path`:
 
-## Run 3D DeepLabCut
+```python
+import sys
+from pathlib import Path
 
-The two-camera 3D calibration, undistortion and triangulation instructions
-are retained in [`src/deeplabcut/3d/README.md`](src/deeplabcut/3d/README.md).
-Important requirements from that workflow:
+sys.path.insert(0, str(Path("src/conversion").resolve()))
+from dlc_3d_csv_to_openpose_json import convert_dlc_3d_csv_to_openpose_json
 
-- Use two cameras and collect paired checkerboard calibration images.
-- Keep camera image pairs correctly numbered and named with camera labels.
-- Use the same camera names in the 3D project configuration and video names.
-- Set the 2D project paths, body-part names, selected snapshots and skeleton
-  consistently in the 3D configuration.
-- Calibrate, inspect undistortion, then triangulate synchronized video pairs.
+written_files = convert_dlc_3d_csv_to_openpose_json(
+    "content/sample_data/dlc_3d_csv_to_openpose_json/temp1.csv",
+    "outputs/dlc_3d_json",
+)
+print(f"Created {len(written_files)} JSON files")
+```
 
-The exact Python calls and configuration keys are version-sensitive; use the
-installed DeepLabCut version's current 3D documentation alongside the
-repository notes.
+## MATLAB gait analysis
 
-## Run the MATLAB gait-analysis stage
+The final gait-analysis stage is implemented in MATLAB, not Python. Five variants are provided under [`src/gait_analysis/matlab/`](src/gait_analysis/matlab/), with a summary in [`src/gait_analysis/README.md`](src/gait_analysis/README.md).
 
-The five variants are kept separate under
-`src/gait_analysis/matlab/`. Open MATLAB, change its Current Folder to the
-variant you need, and run:
+| Variant folder | Intended pose data |
+|---|---|
+| `openpose_2d_body25/` | OpenPose 2D BODY_25 landmarks |
+| `deeplabcut_2d_ankles/` | DeepLabCut 2D ankle-only data |
+| `deeplabcut_anipose_2d_4_keypoints/` | 2D ankle and knee keypoints |
+| `deeplabcut_anipose_2d_5_keypoints/` | 2D ankle, knee, and hip keypoints |
+| `deeplabcut_3d_coordinates/` | DeepLabCut 3D coordinates |
+
+### Run a variant
+
+1. Open MATLAB.
+2. Set MATLAB's **Current Folder** to the selected variant directory.
+3. Make the required frame-wise JSON files, original video, and labeled video available to the file-selection dialogs.
+4. Run the main function in the MATLAB Command Window:
 
 ```matlab
 OpenPoseGaitAnalysis_JS
 ```
 
-The scripts prompt for frame-wise JSON files and videos, open interactive
-review windows, and save intermediate/final `.mat` structures. The 2D
-variants request a scaling distance; the 3D wrapper skips scaling because
-its source comments indicate checkerboard scaling was already applied.
+The workflow calls the variant's processing, leg-identification correction, gap-filling/filtering, gait-event detection, and gait-parameter calculation functions. The 2D variants also call the scaling step; the 3D variant skips it because the source workflow assumes scale was established during checkerboard calibration.
 
-This stage is not executable as-is in Python or Kaggle. The `.m` source files
-have been preserved without algorithm conversion. See
-[`src/gait_analysis/README.md`](src/gait_analysis/README.md).
+The scripts use interactive MATLAB dialogs and figures, along with video and signal-processing functions (including `VideoReader`, `findpeaks`, `butter`, and `filtfilt`). Check that the corresponding MATLAB functionality/toolboxes are available in your installation. Review and correct leg identification and gait events, and verify the scale and input frame sequence before using the calculated measurements. These `.m` files have been retained as MATLAB code; they have not been ported to Python.
 
-## Run on Kaggle
+## Input and output formats
 
-Kaggle is appropriate for Python notebooks and video/model workloads when
-the required packages and native dependencies can be installed. It is not
-a direct replacement for MATLAB's interactive GUI stage.
+| Stage | Typical inputs | Typical outputs |
+|---|---|---|
+| DeepLabCut 2D | Video, project `config.yaml`, model snapshot | Pose predictions (CSV/HDF5), trajectories, labeled video |
+| DeepLabCut 3D | Synchronized two-camera videos, camera calibration, 2D project/configuration | Triangulated 3D pose files and optional 3D labeled video |
+| OpenPose 2D | Video, OpenPose executable and model weights | Frame-wise JSON and labeled video |
+| CSV-to-JSON conversion | DeepLabCut CSV export | One JSON file per frame/row |
+| MATLAB gait analysis | Frame-wise JSON, videos, and (for 2D) a scale distance | MATLAB `.mat` results and gait-parameter calculations |
 
-### 1. Create the Kaggle notebook and attach files
+### JSON structure used by the MATLAB workflow
 
-1. Open [Kaggle Notebooks](https://www.kaggle.com/code) and create a Python notebook.
-2. In **Settings**, enable **Internet** for package installation or cloning.
-3. Under **Accelerator**, select an available GPU for DeepLabCut inference/training.
-4. Add your videos and any existing DeepLabCut project folder as Kaggle Dataset
-   inputs using the notebook's **Add Input** control.
-5. Upload this repository as a Kaggle Dataset, or clone it into the writable
-   working directory if Internet is enabled.
+The converters write a compact OpenPose-style JSON payload:
 
-Kaggle mounts dataset inputs read-only under `/kaggle/input/`; use
-`/kaggle/working/` for generated files. Kaggle documents notebook settings,
-input data sources and package installation in its
-[notebook guide](https://www.kaggle.com/docs/notebooks).
-
-### 2. Make the restructured repository available in Kaggle
-
-There are two supported ways to do this:
-
-**Option A — attach the ZIP as a Kaggle Dataset.** Upload
-`Markerless-Tracking-restructured.zip` as a Kaggle Dataset and add that dataset
-under the notebook's **Input** panel. Then extract it to writable storage:
-
-```python
-!unzip -q /kaggle/input/<repository-dataset-slug>/Markerless-Tracking-restructured.zip -d /kaggle/working/
+```json
+{
+  "people": [
+    {
+      "pose_keypoints_2d": [0.0, 1.0, 2.0]
+    }
+  ]
+}
 ```
 
-**Option B — clone after you push this restructured folder to GitHub.** Replace
-the placeholder with the GitHub URL where you publish the restructured version
-(do not clone the original upstream repository until the restructured files
-have been pushed there):
+The array is populated from the selected CSV columns in their original order. **Compatibility note:** the 3D converter also writes 3D coordinate values under the legacy key `pose_keypoints_2d`. This field name is retained because it is the key expected by the accompanying MATLAB processing code; it does not mean those 3D values are 2D image coordinates. Do not rename or reorder the CSV columns without checking the relevant MATLAB variant.
 
-```python
-!git clone https://github.com/<your-account>/<your-restructured-repo>.git /kaggle/working/Markerless-Tracking-restructured
-```
+## Known limitations and troubleshooting
 
-Set the paths according to the route you used:
-
-```python
-from pathlib import Path
-
-# ZIP route:
-REPO = Path("/kaggle/working/Markerless-Tracking-restructured")
-# Git route: point REPO at the directory you used in `git clone`.
-
-WORK = Path("/kaggle/working/markerless-results")
-WORK.mkdir(parents=True, exist_ok=True)
-assert (REPO / "README.md").is_file(), f"Repository not found at {REPO}"
-```
-
-### 3. Run the Python CSV-to-JSON converter
-
-For the included example CSV:
-
-```python
-!python {REPO}/src/conversion/dlc_3d_csv_to_openpose_json.py \
-  {REPO}/content/sample_data/dlc_3d_csv_to_openpose_json/temp1.csv \
-  --output-dir {WORK}/dlc_3d_json
-```
-
-For your own video-derived data, attach the CSV as a Kaggle Dataset and
-replace the input path with `/kaggle/input/<your-dataset>/<your-file>.csv`.
-Download the results from the notebook's Output panel or zip them:
-
-```python
-!cd /kaggle/working && zip -qr markerless-results.zip markerless-results
-```
-
-### 4. Run DeepLabCut in Kaggle
-
-First check the runtime and GPU:
-
-```python
-import sys
-import torch
-print(sys.version)
-print("PyTorch:", torch.__version__)
-print("CUDA available:", torch.cuda.is_available())
-```
-
-Current DeepLabCut releases support Python 3.10–3.12; check that the Kaggle
-image's Python version is in that range before installing. Then install the
-headless package (Internet must be enabled):
-
-```python
-!pip install deeplabcut
-```
-
-If a model or feature requires optional dependencies, follow the matching
-extra in the [official installation guide](https://deeplabcut.github.io/DeepLabCut/docs/installation.html).
-Do not blindly reinstall PyTorch in Kaggle; its preinstalled CUDA/PyTorch
-combination may already be configured for the selected accelerator.
-
-Example: use a video attached as a Dataset and save the DLC project under
-`/kaggle/working/`:
-
-```python
-import os
-from pathlib import Path
-os.environ["DLClight"] = "True"  # set before importing DeepLabCut in headless sessions
-
-import deeplabcut
-
-VIDEO = Path("/kaggle/input/<video-dataset-slug>/input_video.mp4")
-OUT = Path("/kaggle/working/dlc-project")
-config_path = deeplabcut.create_pretrained_project(
-    "KaggleMarkerless", "Researcher", [str(VIDEO)],
-    model="full_human", working_directory=str(OUT), copy_videos=True,
-)
-```
-
-For custom training, attach the *complete* labelled DeepLabCut project as a
-Dataset, copy it to writable working storage, then update `config.yaml`'s
-`project_path` if it still points to the original computer:
-
-```python
-import shutil
-from pathlib import Path
-
-SOURCE_PROJECT = Path("/kaggle/input/<project-dataset-slug>/<project-folder>")
-PROJECT = Path("/kaggle/working/<project-folder>")
-shutil.copytree(SOURCE_PROJECT, PROJECT, dirs_exist_ok=True)
-config_path = PROJECT / "config.yaml"
-print(config_path)
-```
-
-After confirming the configuration and installed DeepLabCut API version,
-follow the custom-training sequence in the earlier section. Labelling frames
-is interactive; do that on a local desktop with a supported DeepLabCut GUI,
-then upload the labelled project to Kaggle for GPU training. The original
-notebook's `google.colab` imports, Drive paths, `/content/` paths,
-`google.colab.files`, and `%tensorflow_version 1.x` must be replaced or
-removed for Kaggle.
-
-### 5. OpenPose on Kaggle
-
-The repository's OpenPose notebook compiles a large native C++ application
-and downloads/builds Caffe. This is much more fragile than installing a
-Python wheel and depends on CMake, CUDA, cuDNN, OpenCV, compiler, Caffe and
-model-weight compatibility. It may be possible to compile in a suitably
-configured Kaggle GPU image, but the original notebook's historical build
-commands are not guaranteed to work with Kaggle's changing container.
-
-**Recommended Kaggle route:** build OpenPose in a compatible Ubuntu/CUDA
-environment first, then attach the built OpenPose directory (including
-model weights) as a Kaggle Dataset. Invoke its `openpose.bin` against videos
-in `/kaggle/input/` and write JSON/video results into `/kaggle/working/`.
-The official OpenPose installation prerequisites are documented
-[here](https://github.com/CMU-Perceptual-Computing-Lab/openpose/blob/master/doc/installation/1_prerequisites.md).
-
-### 6. MATLAB gait-analysis stage
-
-The included `OpenPoseGaitAnalysis_JS.m` functions depend on MATLAB GUI
-dialogs and interactive figure controls. They cannot be run directly inside
-a standard Python Kaggle notebook. Run this stage in MATLAB locally after
-downloading the JSON/video outputs from Kaggle. The source repository does
-not contain a Python port of these MATLAB calculations.
-
-## Inputs and outputs
-
-- **Inputs:** videos, trained/project `config.yaml` and model snapshots,
-  calibration images and paired camera videos for 3D, DeepLabCut CSV files,
-  and OpenPose frame JSON files.
-- **Python outputs:** JSON files per frame, DeepLabCut prediction CSV/HDF5
-  data, trajectory plots, and labeled videos.
-- **MATLAB outputs:** `.mat` structures and the gait parameter outputs
-  generated by the selected variant's original MATLAB code.
-- **Sample assets:** `content/sample_data/` contains example files, including
-  a 3D CSV/JSON conversion sample set and several MATLAB `.mat` examples.
-
-## Troubleshooting and limitations
-
-| Issue | Guidance |
+| Situation | What to check |
 |---|---|
-| `google.colab` import fails on Kaggle | Remove Colab Drive/file-download cells; use `/kaggle/input/` and `/kaggle/working/`. |
-| `%tensorflow_version 1.x` is not recognized | This is Colab-specific and historical. Current DLC is PyTorch-first; use a matching current API/environment or reproduce the old TensorFlow stack separately. |
-| DLC cannot write to `/kaggle/input/` | Copy the full project to `/kaggle/working/` and update `project_path`. |
-| `torch.cuda.is_available()` is `False` | Check that Kaggle Accelerator is set to GPU and inspect installed PyTorch/CUDA compatibility. |
-| OpenPose build fails | Check CUDA/cuDNN, CMake, OpenCV, Caffe and compiler compatibility; use a prebuilt binary from a matching Ubuntu environment. |
-| Gait MATLAB code cannot run in a Python notebook | Run the `.m` workflow in MATLAB. It has not been ported to Python. |
-| Missing input videos or model weights | Add them as Kaggle Datasets / inputs; the repository does not include every user's video or trained project. |
+| `google.colab` import fails | The original DeepLabCut notebooks contain Colab-specific Drive/file-transfer cells. Replace those paths and cells for your environment. |
+| `%tensorflow_version 1.x` is not recognized | This is a Colab-specific historical notebook magic. Use a DeepLabCut version and backend supported by your current environment. |
+| DeepLabCut cannot write to a Kaggle input path | Copy the project to `/kaggle/working/` and update `config.yaml` paths. |
+| GPU is not detected | Check Kaggle's Accelerator setting and the installed PyTorch/CUDA compatibility. |
+| OpenPose compilation fails | Check the native compiler, CMake, Caffe, CUDA/cuDNN, and OpenCV versions against the OpenPose build requirements. |
+| JSON import fails in MATLAB | Check JSON filename ordering, frame count, numeric keypoint order, and the selected MATLAB variant. |
+| Gait analysis opens the wrong data or produces unexpected measurements | Confirm the variant, video/JSON pairing, frame order, leg identities, and scaling distance; review the interactive gait-event plots. |
+| You cannot run the MATLAB stage in Kaggle | This stage uses MATLAB `.m` files and GUI interactions; use a MATLAB environment. |
+| You are looking for an automated test suite | No repository-wide automated test suite is currently included. Smoke-test the conversion scripts with the included sample CSV, then validate model outputs and gait events with your own representative data. |
 
-## References
+The sample assets are examples, not a complete experimental dataset. In particular, your own work may also require trained model weights, a complete DeepLabCut project, synchronized camera videos, calibration images, and all frames for the video being analysed.
 
-- [DeepLabCut documentation](https://deeplabcut.github.io/DeepLabCut/)
-- [OpenPose GitHub](https://github.com/CMU-Perceptual-Computing-Lab/openpose)
-- [Kaggle Notebooks documentation](https://www.kaggle.com/docs/notebooks)
+## References and acknowledgements
+
+The original project source is [r-b-1-5/Markerless-Tracking](https://github.com/r-b-1-5/Markerless-Tracking). This repository uses or documents the following external tools. Please consult and cite their original publications/documentation when appropriate for your work:
+
+- [DeepLabCut](https://github.com/DeepLabCut/DeepLabCut) — markerless pose estimation and 2D/3D workflows.
+- [OpenPose](https://github.com/CMU-Perceptual-Computing-Lab/openpose) — multi-person 2D pose estimation and frame-wise JSON output.
+- [Anipose](https://github.com/lambdaloop/anipose) — referenced in the names of selected 2D keypoint workflow variants.
+- [MATLAB](https://www.mathworks.com/products/matlab.html) — interactive gait-analysis implementation.
+
+The reorganized folder layout and original-to-new file mapping are documented in [`MIGRATION_MAP.md`](MIGRATION_MAP.md). The original notebooks and MATLAB source files are retained in this repository; see that mapping for their previous locations.
+
+## Contributing and support
+
+If you find a problem, please provide:
+
+- the workflow and file/variant you were using;
+- your operating system or cloud platform (for example, Kaggle);
+- Python, DeepLabCut, OpenPose, MATLAB, CUDA, and GPU versions where relevant;
+- the exact command/cell and the complete error message; and
+- a minimal example input when it can be shared safely.
+
+For contributions, keep changes scoped to the relevant workflow and preserve the existing input/output conventions unless a deliberate compatibility change is documented. If this repository is published on GitHub, use its Issues and Pull Requests to discuss and submit changes.

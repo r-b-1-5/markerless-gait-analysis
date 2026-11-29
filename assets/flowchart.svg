@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1600" height="1490" viewBox="0 0 1600 1490" role="img"
+     aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">Markerless Tracking Workflow</title>
+  <desc id="svg-desc">Video data enters a pose-estimation choice. DeepLabCut 2D and DeepLabCut 3D produce pose CSV or HDF5 files, which may be converted to frame-wise JSON. OpenPose 2D produces frame JSON directly. Frame-wise JSON is then used by a MATLAB gait-analysis variant to obtain gait events and gait parameters.</desc>
+
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 6 L 0 12 z" fill="#64748b"/>
+    </marker>
+    <filter id="soft-shadow" x="-15%" y="-20%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .title { font-size:  thirty; font-size: 30px; font-weight: 750; fill: #172033; letter-spacing: -0.4px; }
+      .subtitle { font-size: 16px; font-weight: 450; fill: #64748b; }
+      .node { stroke-width: 2; filter: url(#soft-shadow); }
+      .node-label { font-size: 21px; font-weight: 650; fill: #172033; text-anchor: middle; }
+      .node-sub { font-size: 15px; font-weight: 500; fill: #526176; text-anchor: middle; }
+      .connector { fill: none; stroke: #64748b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .note-title { font-size: 15px; font-weight: 700; fill: #334155; }
+      .note-text { font-size: 14px; font-weight: 450; fill: #64748b; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="1490" fill="#f8fafc"/>
+  <rect x="34" y="22" width="1532" height="1446" rx="26" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Heading -->
+  <text class="title" x="800" y="66" text-anchor="middle">Markerless Tracking Workflow</text>
+  <text class="subtitle" x="800" y="98" text-anchor="middle">Choose a pose-estimation route; not every stage is required.</text>
+
+  <!-- Connectors behind the nodes -->
+  <g aria-label="Workflow connections">
+    <!-- Video data to pose-estimation choice -->
+    <path class="connector" d="M 800 186 V 218"/>
+
+    <!-- Pose-estimation choice to each method -->
+    <path class="connector" d="M 640 290 H 280 V 426"/>
+    <path class="connector" d="M 800 360 V 426"/>
+    <path class="connector" d="M 960 290 H 1320 V 426"/>
+
+    <!-- DeepLabCut 2D to shared pose export -->
+    <path class="connector" d="M 280 524 V 584 H 585 V 668 H 621"/>
+
+    <!-- DeepLabCut 3D to shared pose export -->
+    <path class="connector" d="M 1320 524 V 560 H 1005 V 668 H 979"/>
+
+    <!-- OpenPose to its frame JSON output -->
+    <path class="connector" d="M 800 524 V 585 H 1300 V 616"/>
+
+    <!-- Pose export to optional CSV-to-JSON conversion -->
+    <path class="connector" d="M 800 716 V 801"/>
+
+    <!-- Conversion and OpenPose outputs converge on frame-wise JSON -->
+    <path class="connector" d="M 800 901 V 1001"/>
+    <path class="connector" d="M 1300 716 V 925 H 1005 V 1053 H 979"/>
+
+    <!-- Gait-analysis stage and final outputs -->
+    <path class="connector" d="M 800 1101 V 1161"/>
+    <path class="connector" d="M 800 1255 V 1321"/>
+  </g>
+
+  <!-- Nodes -->
+  <g id="video-data">
+    <rect class="node" x="660" y="110" width="280" height="76" rx="17" fill="#eef2f7" stroke="#94a3b8"/>
+    <text class="node-label" x="800" y="157">Video data</text>
+  </g>
+
+  <g id="pose-estimation">
+    <polygon class="node" points="800,218 960,290 800,360 640,290" fill="#e8f1ff" stroke="#6094d6"/>
+    <text class="node-label" x="800" y="297">Pose estimation</text>
+  </g>
+
+  <g id="deeplabcut-2d">
+    <rect class="node" x="105" y="430" width="350" height="94" rx="17" fill="#e8f6f3" stroke="#55a99a"/>
+    <text class="node-label" x="280" y="486">DeepLabCut 2D</text>
+  </g>
+
+  <g id="openpose-2d">
+    <rect class="node" x="625" y="430" width="350" height="94" rx="17" fill="#e8f6f3" stroke="#55a99a"/>
+    <text class="node-label" x="800" y="486">OpenPose 2D</text>
+  </g>
+
+  <g id="deeplabcut-3d">
+    <rect class="node" x="1145" y="430" width="350" height="94" rx="17" fill="#e8f6f3" stroke="#55a99a"/>
+    <text class="node-label" x="1320" y="472">DeepLabCut 3D</text>
+    <text class="node-sub" x="1320" y="497">two cameras</text>
+  </g>
+
+  <g id="pose-csv-hdf5">
+    <rect class="node" x="625" y="620" width="350" height="96" rx="17" fill="#f1edff" stroke="#9a83d5"/>
+    <text class="node-label" x="800" y="677">Pose CSV / HDF5</text>
+  </g>
+
+  <g id="openpose-frame-json">
+    <rect class="node" x="1115" y="620" width="370" height="96" rx="17" fill="#f1edff" stroke="#9a83d5"/>
+    <text class="node-label" x="1300" y="677">OpenPose frame JSON</text>
+  </g>
+
+  <g id="csv-to-json">
+    <rect class="node" x="625" y="805" width="350" height="96" rx="17" fill="#fff5df" stroke="#d8a64a"/>
+    <text class="node-label" x="800" y="849">CSV-to-JSON conversion</text>
+    <text class="node-sub" x="800" y="875">when required</text>
+  </g>
+
+  <g id="frame-wise-json">
+    <rect class="node" x="625" y="1005" width="350" height="96" rx="17" fill="#e9f4ff" stroke="#6d9fc9"/>
+    <text class="node-label" x="800" y="1062">Frame-wise JSON</text>
+  </g>
+
+  <g id="matlab-gait-analysis">
+    <rect class="node" x="625" y="1165" width="350" height="90" rx="17" fill="#edf0f8" stroke="#8796b5"/>
+    <text class="node-label" x="800" y="1218">MATLAB gait-analysis variant</text>
+  </g>
+
+  <g id="gait-results">
+    <rect class="node" x="625" y="1325" width="350" height="80" rx="17" fill="#e9f7ed" stroke="#66a97a"/>
+    <text class="node-label" x="800" y="1358">Gait events and</text>
+    <text class="node-label" x="800" y="1384">gait parameters</text>
+  </g>
+
+  <!-- Context note -->
+  <g id="workflow-note">
+    <text class="note-title" x="800" y="1440" text-anchor="middle">Workflow guide, not an automated end-to-end pipeline.</text>
+    <text class="note-text" x="800" y="1460" text-anchor="middle">Model setup or training, OpenPose compilation, camera calibration and MATLAB review require separate preparation.</text>
+  </g>
+</svg>
