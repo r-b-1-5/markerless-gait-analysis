@@ -1,4 +1,4 @@
-# Markerless-Tracking
+# Markerless-Gait-Analysis
 
 **A collection of video-based 2D/3D pose-tracking and gait-analysis workflows using DeepLabCut, OpenPose, Python, and MATLAB.**
 
